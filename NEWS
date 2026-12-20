@@ -1,5 +1,16 @@
 snif NEWS -- history of user-visible changes
 
+Version 1.20
+------------
+
+* snifd: the relay no longer crashes on a ClientHello whose server_name
+  holds an empty host name. OpenSSL passes such a name on as "", for
+  which the relay has no host; it read through a NULL pointer and died
+  (SIGSEGV), dropping every connection it carried. One handshake from
+  anyone was enough. Such a client now gets an unrecognized_name alert,
+  as one with no server_name does, and the relay goes on.
+  snifd/test/emptysni.sh covers both.
+
 Version 1.19
 ------------
 

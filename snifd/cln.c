@@ -60,7 +60,10 @@ int snif_cln_snifn(SSL *ssl, int *al, void *arg) {
     const char *sni = SSL_get_servername(ssl, TLSEXT_NAMETYPE_host_name);
     int l;
     if (!sni || (l = strlen(sni)) > SNIF_CLN_MAXHOST) return SSL_TLSEXT_ERR_ALERT_FATAL;
-    sock->cln.host = snif_host_get(sni, l);
+    /* NULL for an empty name: OpenSSL passes a zero-length server_name on as "" */
+    snif_host *host = snif_host_get(sni, l);
+    if (!host) return SSL_TLSEXT_ERR_ALERT_FATAL;
+    sock->cln.host = host;
     sock->chain = NULL;
     snif_sock_addchain(sock, &sock->cln.host->clients);
     SSL_set_bio(ssl, NULL, NULL);
